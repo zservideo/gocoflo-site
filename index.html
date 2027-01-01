@@ -694,7 +694,7 @@ form.addEventListener('submit', async e => {
   if (!joined && boxId !== undefined) { robot = ''; grecaptcha.reset(boxId); }
   if (!ok) { oops.textContent = "Gutter ball. That didn't send. Give it another roll, or email coflo@valuecreationlabs.co."; send.focus({preventScroll: true}); oops.scrollIntoView({block: 'nearest'}); return; }
   const a = document.createElement('p'), b = document.createElement('p'), name = nameBox.value.trim(); a.className = 'd'; a.textContent = `You're on the wall, ${name}.`; if (name.length > 14) a.style.fontSize = '.72em'; b.textContent = `See you ${nextDay}. Drop in any time, 10 AM to 6 PM, at Gametime Lanes & Entertainment in Peabody.`; const l = document.createElement('p'); l.innerHTML = '<a href="https://luma.com/gocoflo" target="_blank" rel="noopener" style="color:inherit">Add it to your calendar</a> or see <a href="/first-coflo" style="color:inherit">what to expect</a>.';
-  const c = document.createElement('p'); c.textContent = "New to the list? Tap the link in the email we just sent to confirm.";
+  const c = document.createElement('p'); c.style.fontWeight = 'bold'; c.textContent = "One more step: we just emailed you a link to confirm. Tap it to join the CoFlo list. Don't see it in a few minutes? Check your spam or promotions folder for an email from The CoFlo Team (coflo@valuecreationlabs.co).";
   form.hidden = true; done.hidden = false; done.append(a, ...(joined ? [c] : []), b, l); done.focus({preventScroll: true});
 });
 
