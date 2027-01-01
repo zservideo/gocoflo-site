@@ -684,6 +684,7 @@ form.addEventListener('submit', async e => {
   // MailerLite adds them to the newsletter list. It answers 200 even when it says no, so read the reply.
   const ml = new FormData(), old = new FormData(form); let joined = false;
   for (const [to, from] of [['email', 'email'], ['name', 'firstName'], ['last_name', 'lastName'], ['company', 'company'], ['role', 'role']]) ml.append(`fields[${to}]`, old.get(from) || '');
+  const came = window.coflo ? window.coflo.source() : 'unknown'; ml.append('fields[signup_source]', came); old.append('signup_source', came); // set by source.js on every page
   ml.append('ml-submit', '1'); ml.append('anticsrf', 'true'); ml.append('g-recaptcha-response', robot);
   try { const r = await fetch('https://assets.mailerlite.com/jsonp/2886179/forms/207881434187171801/subscribe', {method: 'POST', body: ml, headers: {Accept: 'application/json'}, signal: stop.signal}); joined = r.ok && (await r.json()).success === true; } catch (_) {}
   // Formspree keeps a backup copy. If MailerLite failed, that copy says to add them by hand.
@@ -712,5 +713,31 @@ addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => {
 }
 
 </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ab266035169a4d13a47cc0eefbb7156b"}'></script><!-- End Cloudflare Web Analytics --></body>
+<script>// Where did this visit start? One short label, kept for this browser tab only and sent with a sign-up. No cookies, nothing about the person.
+window.coflo = (() => {
+  const QR = ['invite', 'team', 'pins', 'mirror', 'poster', 'poster-any', 'library', 'valentine', 'swap'];
+  const TAGS = ['linkedin', 'instagram', 'facebook', 'youtube', 'tiktok', 'threads', 'x', 'email', 'luma', 'slack', 'gametime', 'bsu', 'vcl'];
+  const DOORS = ['linkedin', 'instagram', 'facebook', 'youtube'];
+  const SITES = [[/(^|\.)(linkedin\.com|lnkd\.in)$|^com\.linkedin/, 'linkedin'], [/(^|\.)instagram\.com$|^com\.instagram/, 'instagram'], [/(^|\.)(facebook\.com|fb\.me|messenger\.com)$|^com\.facebook/, 'facebook'], [/(^|\.)(youtube\.com|youtu\.be)$|^com\.google\.android\.youtube/, 'youtube'],
+    [/(^|\.)tiktok\.com$/, 'tiktok'], [/(^|\.)threads\.(net|com)$/, 'threads'], [/(^|\.)(t\.co|x\.com|twitter\.com)$/, 'x'], [/(^|\.)slack\.com$|^com\.slack/i, 'slack'],
+    [/^mail\.|^outlook\.|^com\.google\.android\.gm$|(^|\.)(mlsend\.com|mailerlite\.(com|io))$/, 'email'], [/(^|\.)(luma\.com|lu\.ma)$/, 'luma'],
+    [/(^|\.)(chatgpt\.com|openai\.com|claude\.ai|perplexity\.ai|gemini\.google\.com|copilot\.microsoft\.com)$/, 'ai'], [/(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com|search\.yahoo\.com|ecosia\.org)$|^com\.google\.android\.googlequicksearchbox/, 'search'],
+    [/(^|\.)(patch\.com|thebostoncalendar\.com|northofboston\.org)$/, 'listing'], [/(^|\.)bostonspeaksup\.com$/, 'bsu'], [/(^|\.)valuecreationlabs\.co$/, 'vcl']];
+  const find = (search, referrer, agent, home, path = '') => {
+    const door = path.toLowerCase().replace(/^\/|(\.html)?\/?$/g, ''); if (DOORS.includes(door)) return door; // gocoflo.com/linkedin and friends
+    const q = new URLSearchParams(search), tag = (q.get('from') || q.get('utm_source') || '').toLowerCase();
+    if (QR.includes(tag)) return 'qr-' + tag;
+    if (TAGS.includes(tag)) return tag;
+    let host = ''; try { host = new URL(referrer).hostname.toLowerCase(); } catch (_) {}
+    if (host && host !== home && host !== 'www.' + home) { const hit = SITES.find(([r]) => r.test(host)); return hit ? hit[1] : 'site-' + host.slice(0, 60); }
+    // phone apps often hide the referrer but name themselves
+    if (/LinkedInApp/i.test(agent)) return 'linkedin'; if (/Instagram/i.test(agent)) return 'instagram'; if (/FBAN|FBAV/.test(agent)) return 'facebook';
+    return 'direct';
+  };
+  const now = () => find(location.search, document.referrer, navigator.userAgent, 'gocoflo.com', location.pathname);
+  const source = () => { try { return sessionStorage.coflo_source || (sessionStorage.coflo_source = now()); } catch (_) { return now(); } };
+  source();
+  return {find, source};
+})();
+</script><!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ab266035169a4d13a47cc0eefbb7156b"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
